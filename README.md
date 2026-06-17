@@ -6,9 +6,6 @@ Alignment Mamba Diffusion Model for Medical Video Generation**.
 
 The code keeps the main MedSora diffusion interface and model layout while using
 [Jittor](https://cg.cs.tsinghua.edu.cn/jittor/) as the deep learning framework.
-It includes a self-contained synthetic latent-video data stream for quick smoke
-tests, so the repository can be executed without downloading medical datasets or
-pretrained checkpoints.
 
 ## Highlights
 
@@ -18,13 +15,12 @@ pretrained checkpoints.
 - Pure-Jittor recurrent scan over the Mamba2 `dt/A/B/C/D` state update.
 - Local-attention branch matching the original MedSora block structure.
 - Gaussian diffusion training loss and a compact DDIM-like sampler.
-- Dummy latent-video dataset for fast framework and shape checks.
 
 ## Repository Layout
 
 ```text
 configs/                         Default training/sampling config
-data/                            Synthetic latent-video data stream
+data/                            Dataset interface
 diffusion/                       Gaussian diffusion utilities
 models/medsora_net/MedSora.py    MedSora backbone in Jittor
 models/medsora_net/mamba_block.py
@@ -57,9 +53,25 @@ your system needs a specific CUDA toolkit:
 python -m jittor_utils.install_cuda
 ```
 
-## Quick Training Smoke Test
+## Data Preparation
 
-The default config is intentionally small and uses synthetic latent videos:
+Please follow the original [MedSora](https://github.com/wongzbb/MedSora)
+repository for dataset download, preprocessing, pretrained VAE weights, RAFT
+weights, DINO weights, and full experimental settings.
+
+The datasets used by the original project include:
+
+- CholecTriplet
+- Colonoscopic
+- Kvasir Capsule
+
+After preparing the data according to the original repository, update the Jittor
+config files under `configs/` to point to your local dataset and checkpoint
+paths.
+
+## Training
+
+Run training with:
 
 ```bash
 python train.py --epochs 1 --steps-per-epoch 5 --batch-size 1
@@ -87,24 +99,22 @@ sample_results/jittor_medsora/sample_latents.npy
 
 ## Using A Custom Config
 
-You can override `configs/default.yaml` with another YAML file:
+You can override `configs/default.yaml` with another YAML file and adapt it to
+the dataset paths described in the original MedSora repository:
 
 ```bash
 python train.py --config configs/default.yaml --epochs 1 --steps-per-epoch 10
 ```
 
-The default model is reduced for quick smoke tests. For larger experiments,
-increase `hidden_size`, `depth`, `d_state`, image size, frame count, and training
-steps according to your target setup.
+For larger experiments, increase `hidden_size`, `depth`, `d_state`, image size,
+frame count, and training steps according to your target setup.
 
 ## Notes
 
 - This repository focuses on the Jittor implementation of the MedSora model and
   diffusion workflow.
-- The dummy dataset is only for executable checks. Real training should replace
-  it with the same latent-video data preparation used by the original MedSora
-  pipeline.
+- Dataset preparation and benchmark settings should follow the original MedSora
+  repository.
 - The original PyTorch implementation uses Triton fused Mamba kernels. This
   Jittor version implements the same Mamba2 state update in pure Jittor so it can
   run without the PyTorch `mamba_ssm` package.
-
