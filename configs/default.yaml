@@ -1,0 +1,40 @@
+seed: 25126
+use_cuda: true
+
+model:
+  name: MedSora-JT-S
+  image_size: 32
+  num_frames: 6
+  in_channels: 4
+  hidden_size: 128
+  depth: 4
+  patch_size: 2
+  strip_size: 2
+  latent_num_frames: 4
+  latent_num_all: 6
+  dt_rank: 16
+  d_state: 16
+  use_image_num: 8
+  use_covariance: true
+  use_local_attention: false
+  use_local_cov: false
+  learn_sigma: false
+
+diffusion:
+  num_timesteps: 1000
+  beta_schedule: linear
+
+train:
+  epochs: 1
+  batch_size: 2
+  steps_per_epoch: 20
+  lr: 0.0001
+  weight_decay: 0.0
+  log_every: 5
+  ckpt_every: 20
+  results_dir: results/jittor_medsora
+
+sample:
+  steps: 25
+  batch_size: 1
+  save_dir: sample_results/jittor_medsora
